@@ -1,0 +1,264 @@
+$green: #00d395;
+$muted: #aab8c1;
+$line: #26313b;
+
+// Headline and summary
+.intro {
+  display: grid;
+  grid-template-columns: 1fr 450px;
+  gap: 24px 60px;
+  align-items: end;
+  padding: 48px 0px 44px 0px;
+
+  h1 {
+    margin: 0px;
+    font-size: clamp(42px, 7.2vw, 84px);
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 0px;
+    text-wrap: pretty;
+  }
+
+  p:first-child {
+    color: #dbe3e8;
+    font-size: 21px;
+    line-height: 30px;
+
+    b {
+      color: white;
+      white-space: nowrap;
+    }
+  }
+
+  p:last-child {
+    margin-top: 12px;
+    color: $muted;
+    font-size: 16px;
+    line-height: 25px;
+  }
+}
+
+// Tally marks. 1,599 For votes make 320 groups, which fill
+// every row exactly at 32, 20 and 16 groups per row.
+.votes {
+  display: grid;
+  grid-template-columns: repeat(32, 22px);
+  justify-content: space-between;
+  row-gap: 32px;
+
+  section {
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+
+  h2 {
+    grid-column: 1 / -1;
+    margin: 0px 0px 14px 0px;
+    color: $muted;
+    font-size: 15px;
+    font-weight: 500;
+
+    b {
+      color: white;
+    }
+  }
+
+  .for {
+    grid-column: 1 / -1;
+    color: $green;
+  }
+
+  .against {
+    grid-column: 1 / span 17;
+    color: #e5173f;
+  }
+
+  .abstain {
+    grid-column: 20 / span 6;
+    color: white;
+  }
+}
+
+.tallies {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  row-gap: 12px;
+}
+
+.tallies svg,
+.count svg {
+  display: block;
+  width: 22px;
+  height: 20px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+}
+
+.delegations {
+  margin: 30px 0px 0px 0px;
+  color: $muted;
+  font-size: 16px;
+  line-height: 25px;
+
+  b {
+    color: white;
+  }
+}
+
+// Top proposals and history
+.lists {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px 60px;
+  padding: 64px 0px 72px 0px;
+
+  h2 {
+    margin: 0px 0px 14px 0px;
+    font-size: 22px;
+  }
+
+  ul,
+  ol {
+    list-style: none;
+    margin: 0px;
+    padding: 0px;
+  }
+
+  li {
+    display: grid;
+    box-sizing: border-box;
+    min-height: 76px;
+    padding: 14px 0px;
+    border-top: 1px solid $line;
+  }
+
+  h3 {
+    margin: 0px;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 3px 0px 0px 0px;
+    color: $muted;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+}
+
+.proposals {
+  li {
+    grid-template-columns: 1fr auto 28px;
+    gap: 16px;
+    align-items: center;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: $green;
+  }
+
+  strong {
+    text-align: right;
+    font-size: 18px;
+    font-weight: 500;
+  }
+}
+
+.count {
+  display: flex;
+  gap: 7px;
+  color: $green;
+
+  svg {
+    width: 18px;
+    height: 17px;
+  }
+}
+
+.history {
+  li {
+    grid-template-columns: 60px 1fr;
+  }
+
+  time {
+    color: $green;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+}
+
+@media screen and (max-width: 900px) {
+  .intro {
+    grid-template-columns: 1fr;
+    padding: 28px 0px 34px 0px;
+  }
+
+  .votes {
+    grid-template-columns: repeat(20, 22px);
+
+    .against,
+    .abstain {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .lists {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .intro p:first-child {
+    font-size: 20px;
+    line-height: 28px;
+  }
+
+  .votes {
+    grid-template-columns: repeat(16, 15px);
+    row-gap: 26px;
+  }
+
+  .tallies {
+    row-gap: 9px;
+
+    svg {
+      width: 15px;
+      height: 14px;
+      stroke-width: 2.6;
+    }
+  }
+
+  .lists {
+    padding: 44px 0px 48px 0px;
+  }
+
+  .proposals li {
+    gap: 10px;
+  }
+
+  .count {
+    gap: 5px;
+
+    svg {
+      width: 13px;
+      height: 12px;
+      stroke-width: 2.8;
+    }
+  }
+}

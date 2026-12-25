@@ -1,30 +1,24 @@
-import { useContext } from "react";
 import Head from "next/head"; // Meta
-import Header from "components/header"; // Header component
 import styles from "styles/layout.module.scss"; // Component styles
 
-export default function Layout({ children }) {
+const DESCRIPTION =
+  "From 2020 to 2026, 112 people used comp.vote across 441 Compound proposals. We relayed 1,709 votes for free.";
 
+export default function Layout({ children }) {
   return (
-    <div>
+    <div className={styles.layout}>
       {/* Meta Setup */}
       <Head>
         {/* Meta */}
         <title>Comp.Vote</title>
         <meta name="title" content="Comp.Vote" />
-        <meta
-          name="description"
-          content="Gas-less voting and delegation for Compound Finance governance. Sign and relay your transactions for free."
-        />
+        <meta name="description" content={DESCRIPTION} />
 
         {/* Open Graph + Facebook */}
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://comp.vote" />
         <meta property="og:title" content="Comp.Vote" />
-        <meta
-          property="og:description"
-          content="Gas-less voting and delegation for Compound Finance governance. Sign and relay your transactions for free."
-        />
+        <meta property="og:description" content={DESCRIPTION} />
         <meta property="og:image" content="https://comp.vote/brand/meta.png" />
 
         {/* Twitter */}
@@ -33,7 +27,7 @@ export default function Layout({ children }) {
         <meta property="twitter:title" content="Comp.Vote" />
         <meta
           property="twitter:description"
-          content="Gas-less voting and delegation for Compound Finance governance. Sign and relay your transactions for free."
+          content={DESCRIPTION}
         />
         <meta
           property="twitter:image"
@@ -74,41 +68,66 @@ export default function Layout({ children }) {
       </Head>
 
       {/* Header */}
-      <div>
-        <Header />
-      </div>
+      <header className={styles.header}>
+        <img
+          src="/brand/compound-logo.svg"
+          alt="Comp.Vote"
+          height="30"
+          width="136"
+        />
+
+        {/* Governance now runs on Snapshot */}
+        <a
+          href="https://snapshot.box/#/s:comp-vote.eth"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Vote on Snapshot
+        </a>
+      </header>
 
       {/* Page content */}
-      <div className={styles.content}>{children}</div>
+      <main>{children}</main>
 
       {/* Footer */}
-      <div className={styles.footer}>
-        <div>
-          <span>
-            A project by{" "}
-            <a
-              href="https://twitter.com/Arr00c"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              arr00
-            </a>{" "}
-            and{" "}
-            <a
-              href="https://twitter.com/_anishagnihotri"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              anish
-            </a>
-            .
-          </span>
-          <span>Community-led and built with love.</span>
-          <span>
-            Need support? <a href="mailto:help@comp.vote">help@comp.vote</a>
-          </span>
-        </div>
-      </div>
+      <footer className={styles.footer}>
+        <span>
+          A project by{" "}
+          <a
+            href="https://twitter.com/Arr00c"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            arr00
+          </a>{" "}
+          and{" "}
+          <a
+            href="https://twitter.com/_anishagnihotri"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            anish
+          </a>
+          .
+        </span>
+        <nav>
+          <a
+            href="https://cactushq.xyz/gov/compound/proposals"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Past proposals
+          </a>
+          <a
+            href="https://github.com/comp-vote/comp.vote"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Source code
+          </a>
+          <a href="mailto:help@comp.vote">help@comp.vote</a>
+        </nav>
+      </footer>
     </div>
   );
 }

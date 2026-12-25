@@ -1,272 +1,173 @@
-import axios from "axios"; // Requests wrapper
-import dayjs from "dayjs"; // Dayjs
-import { useContext, useState } from "react"; // State management
 import Layout from "components/layout"; // Layout wrapper
-import APICTA from "components/api_cta"; // API CTA
-import { web3p, vote } from "containers"; // Context
-import styles from "styles/page.module.scss"; // Page styles
-import BeatLoader from "react-spinners/BeatLoader"; // Loading state
-import { Embedded } from "containers"; // Embedded
+import Tally from "components/tally"; // Tally marks
+import styles from "styles/farewell.module.scss"; // Page styles
 
-export default function Home(props) {
-  const [pages, setPages] = useState(props.defaultPages); // Proposal pagination
-  const embedded = useContext(Embedded);
+// All-time totals from the relayer database: relayed signatures only,
+// one vote per address per proposal.
+const VOTES = { for: 1599, against: 84, abstain: 26 };
 
-  const proposalsContent = (
-    <ProposalsContent {...props} pages={pages} setPages={setPages} />
-  );
-  if (embedded) {
-    // Don't wrap the content when embedded.
-    return proposalsContent;
-  }
+const CACTUS = "https://cactushq.xyz/gov";
+const TOP_PROPOSALS = [
+  {
+    id: 46,
+    title: "Add LINK Support",
+    date: "May 2021",
+    votes: 17,
+    url: `${CACTUS}/compound/proposal/46`,
+  },
+  {
+    id: 44,
+    title: "Legacy market maintenance: WBTC and REP",
+    date: "April 2021",
+    votes: 15,
+    url: `${CACTUS}/compound/proposal/44`,
+  },
+  {
+    id: 45,
+    title: "Add TUSD Support",
+    date: "May 2021",
+    votes: 15,
+    url: `${CACTUS}/compound/proposal/45`,
+  },
+  {
+    id: 50,
+    title: "Close Deprecated Markets, Gas Savings",
+    date: "July 2021",
+    votes: 15,
+    url: `${CACTUS}/compound/proposal/50`,
+  },
+  {
+    id: 42,
+    title: "Migration to Governor Bravo",
+    date: "March 2021",
+    votes: 14,
+    // Voted on in Governor Alpha, which Cactus keeps under its own page
+    url: `${CACTUS}/compound-alpha-old/proposal/42`,
+  },
+];
 
+const HISTORY = [
+  {
+    year: "2020",
+    title: "comp.vote launches",
+    text: "Free voting and delegation by signature on Governor Alpha.",
+  },
+  {
+    year: "2021",
+    title: "Governor Bravo",
+    text: "Abstain joins For and Against.",
+  },
+  {
+    year: "2022",
+    title: "Inside the Compound app",
+    text: "comp.vote runs as a Compound III extension.",
+  },
+  {
+    year: "2025",
+    title: "New Compound Governor",
+    text: "comp.vote moves to the new contract.",
+  },
+  {
+    year: "2026",
+    title: "Proposal 629",
+    text: "Decisions move to Snapshot. comp.vote stops relaying.",
+  },
+];
+
+export default function Home() {
   return (
     <Layout>
-      {/* Page head */}
-      <div className={styles.head}>
+      <div className={styles.intro}>
+        <h1>1,709 votes, gas on us.</h1>
         <div>
-          {/* Description of voting by signature */}
-          <h1>Vote By Signature</h1>
-          <div>
-            <p>
-              Voting by signature lets you place votes across Compound
-              Governance proposals, without having to send your transactions
-              on-chain, saving fees.
-            </p>
-          </div>
-
-          {/* Number of voteable proposals */}
-          <div>
-            <h2>{pages.entries}</h2>
-            <h3>Total Proposals</h3>
-          </div>
+          <p>
+            From 2020 to 2026, <b>112 people</b> used comp.vote across{" "}
+            <b>441 proposals</b>. Each stroke is one vote we relayed for free.
+          </p>
+          <p>
+            Proposal 629 moved Compound’s decisions to Snapshot, so the count
+            stops here. Thank you for voting.
+          </p>
         </div>
       </div>
-      <div className={styles.body}>
-        {proposalsContent}
-        {/* Swagger API CTA card */}
-        <APICTA />
+
+      {/* One stroke per vote */}
+      <div className={styles.votes}>
+        <Choice label="For" votes={VOTES.for} className={styles.for} />
+        <Choice
+          label="Against"
+          votes={VOTES.against}
+          className={styles.against}
+        />
+        <Choice
+          label="Abstain"
+          votes={VOTES.abstain}
+          className={styles.abstain}
+        />
+      </div>
+      <p className={styles.delegations}>
+        Plus <b>62</b> delegations, also relayed for free.
+      </p>
+
+      <div className={styles.lists}>
+        <section>
+          <h2>Most votes on one proposal</h2>
+          <ul className={styles.proposals}>
+            {TOP_PROPOSALS.map((p) => (
+              <li key={p.id}>
+                <div>
+                  <h3>
+                    <a href={p.url} target="_blank" rel="noopener noreferrer">
+                      {p.title}
+                    </a>
+                  </h3>
+                  <p>
+                    Proposal {p.id}, {p.date}
+                  </p>
+                </div>
+                <div className={styles.count}>
+                  <Tally count={p.votes} />
+                </div>
+                <strong>{p.votes}</strong>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section>
+          <h2>Six years of comp.vote</h2>
+          <ol className={styles.history}>
+            {HISTORY.map((h) => (
+              <li key={h.year}>
+                <time>{h.year}</time>
+                <div>
+                  <h3>{h.title}</h3>
+                  <p>{h.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
       </div>
     </Layout>
   );
 }
 
-function ProposalsContent({ defaultProposals, pages, setPages }) {
-  const [loading, setLoading] = useState(false); // Proposal loading state
-  const [proposals, setProposals] = useState(defaultProposals); // Proposals array
-  const [buttonLoading, setButtonLoading] = useState({ id: null, type: null }); // Current button loading state
-
-  // Web3 + Authenticate function from context
-  const { web3, authenticate } = web3p.useContainer();
-  const { voteFor, voteAgainst, voteAbstain } = vote.useContainer();
-
-  /**
-   * Util: Uppercase first letter of word
-   * @param {string} word to uppercase first letter of
-   */
-  const firstUppercase = (word) => {
-    if (typeof word !== "string") return "";
-    return word.charAt(0).toUpperCase() + word.slice(1);
-  };
-
-  /**
-   * Pagination handler
-   */
-  const getNextPage = async () => {
-    // Toggle loading state
-    setLoading(true);
-
-    // Collect next page request string and request
-    const nextPage = `/api/governance/proposals?page_size=10&get_state_times=true&page_number=${
-      pages.current + 1
-    }`;
-    const response = await axios.get(nextPage);
-
-    // Update proposals array with new proposals
-    setProposals([...proposals, ...response.data.proposals]);
-
-    // Increment current page number in pages object
-    setPages((pages) => ({
-      // Destructure keys
-      ...pages,
-      // Update current key with incremented value
-      current: pages.current + 1,
-    }));
-
-    // Toggle loading state
-    setLoading(false);
-  };
-
-  /**
-   * voteFor, voteAgainst, or abstain with loading states
-   * @param {number} proposalId to cast a vote on
-   * @param {number} type 0 === voteFor, 1 === voteAgainst, 2 === abstain
-   */
-  const voteWithLoading = async (proposalId, type) => {
-    // Toggle button loading to true
-    setButtonLoading({ id: proposalId, type: type });
-    try {
-      // Call voteFor or voteAgainst based on type
-      switch (Number(type)) {
-        case 0:
-          await voteFor(proposalId);
-          break;
-        case 1:
-          await voteAgainst(proposalId);
-          break;
-        default:
-          await voteAbstain(proposalId);
-      }
-    } catch {
-      // If MetaMask cancellation, toggle button loading to false
-      setButtonLoading({ id: null, type: null });
-    }
-
-    // Else, toggle loading to false on success
-    setButtonLoading({ id: null, type: null });
-  };
+function Choice({ label, votes, className }) {
+  const count = votes.toLocaleString("en-US");
 
   return (
-    <div>
-      {/* Recent proposals card */}
-      <div className={styles.card}>
-        {/* Card header */}
-        <div>
-          <h4>Recent Proposals</h4>
-        </div>
-
-        {/* Card proposals */}
-        <div>
-          {proposals.map((proposal, i) => {
-            // For each proposal in proposals array return:
-            return (
-              <div className={styles.proposal} key={i}>
-                {/* Proposal info */}
-                <div>
-                  {/* Truncated proposal name */}
-                  <h4>
-                    {proposal.title.split(" ").splice(0, 9).join(" ")}
-                    {proposal.title.split(" ").length > 10 ? "..." : ""}
-                  </h4>
-
-                  {/* Proposal ID + Status + Status update date */}
-                  <span>
-                    {proposal.id} • {firstUppercase(proposal.state.value)}{" "}
-                    {dayjs
-                      .unix(proposal.state.start_time)
-                      .format("MMMM D, YYYY")}
-                  </span>
-                </div>
-
-                {/* Proposal actions */}
-                <div>
-                  <button
-                    onClick={() => {
-                      console.log(proposal);
-                      window.open(
-                        // With target set to Compound governance proposal on tally
-                        proposal.tally_url,
-                        // In new tab
-                        "_blank"
-                      );
-                    }}
-                    className={styles.info}
-                  >
-                    Info
-                  </button>
-                  {proposal.state.value === "Active" ||
-                  proposal.state.value === "Pending" ? (
-                    // Check if proposal is active
-                    web3 ? (
-                      // If authenticated and proposal active, return voting + info buttons
-                      <>
-                        <button
-                          onClick={() => voteWithLoading(proposal.id, 0)}
-                          className={styles.for}
-                        >
-                          {buttonLoading.id === proposal.id &&
-                          buttonLoading.type === 0 ? (
-                            <BeatLoader size={9} />
-                          ) : (
-                            "Vote For"
-                          )}
-                        </button>
-                        <button
-                          onClick={() => voteWithLoading(proposal.id, 1)}
-                          className={styles.against}
-                        >
-                          {buttonLoading.id === proposal.id &&
-                          buttonLoading.type === 1 ? (
-                            <BeatLoader size={9} />
-                          ) : (
-                            "Vote Against"
-                          )}
-                        </button>
-                        <button
-                          onClick={() => voteWithLoading(proposal.id, 2)}
-                          className={styles.abstain}
-                        >
-                          {buttonLoading.id === proposal.id &&
-                          buttonLoading.type === 2 ? (
-                            <BeatLoader size={9} />
-                          ) : (
-                            "Abstain"
-                          )}
-                        </button>
-                      </>
-                    ) : (
-                      // Else, return button to authenticate for active proposals
-                      <button className={styles.info} onClick={authenticate}>
-                        Authenticate to vote
-                      </button>
-                    )
-                  ) : // Else, return only Info button
-                  null}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* More proposals loading button */}
-        {pages.current < pages.max ? (
-          // If current number of pages < max, show:
-          <div className={styles.cardMore}>
-            {/* Load more proposals button */}
-            <button onClick={getNextPage} disabled={loading}>
-              {loading ? "Loading..." : "Load More Proposals"}
-            </button>
-          </div>
-        ) : null}
+    <section className={className}>
+      <h2>
+        <b>{count}</b> {label}
+      </h2>
+      <div
+        className={styles.tallies}
+        role="img"
+        aria-label={`${count} ${label} votes, drawn as tally marks`}
+      >
+        <Tally count={votes} />
       </div>
-    </div>
+    </section>
   );
-}
-
-export async function getServerSideProps() {
-  // Collect first page data
-  const deployedUrl =
-    process.env.VERCEL_URL == "localhost:3000"
-      ? `http://${process.env.VERCEL_URL}`
-      : `https://${process.env.VERCEL_URL}`;
-  const firstPage =
-    deployedUrl +
-    "/api/governance/proposals?page_size=10&get_state_times=true&page_number=1";
-  const response = await axios.get(firstPage);
-
-  // Return:
-  return {
-    props: {
-      // First 10 proposals
-      defaultProposals: response.data.proposals,
-      defaultPages: {
-        // Number of total proposals
-        entries: response.data.pagination_summary.total_entries,
-        // Current paginated proposal page (default: 1)
-        current: response.data.pagination_summary.page_number,
-        // Maximum number of paginated proposal pages
-        max: response.data.pagination_summary.total_pages,
-      },
-    },
-  };
 }
